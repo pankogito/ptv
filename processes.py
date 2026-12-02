@@ -1,5 +1,4 @@
 import csv
-from multiprocessing.spawn import prepare
 
 import cv2
 import numpy as np
@@ -269,7 +268,9 @@ class Erode(Process):
     def process(self,frame,**kwargs):
         return cv2.erode(frame,self.kernel,iterations=1)
 
-
+class NoOP(Process):
+    def process(self,frame,**kwargs):
+        return frame
 
 PROCESS = {
     "none":Process,
@@ -292,4 +293,5 @@ PROCESS = {
     "local max":LocalMax,
     "filter":FilterCircle,
     "erode":Erode,
+    "set":NoOP,
 }
