@@ -1,7 +1,6 @@
 import csv
 
 import cv2
-import numpy
 import numpy as np
 import processes
 
@@ -24,26 +23,32 @@ class FrameLoader:
         self.reader.release()
 
 class CircleLoader(processes.Process):
-    def __init__(self,name):
+    def __init__(self,name,header=False):
         self.reader = csv.reader(open(name))
+
+        if header:
+            next(self.reader)
+        
         self.left = next(self.reader)
 
-    def process(self,**_):
+    def process(self,index,**_):
         if self.left is None:
             return None
 
-        index = self.left[0]
+        if int(self.left[0]) != index:
+            return np.zeros(0)
+
         rows = [self.left[1:]]
 
         self.left = None
 
         for row in self.reader:
-            if row[0] != index:
+            if int(row[0]) != index:
                 self.left = row
                 break
 
             rows.append(row[1:])
-        rows = numpy.array(rows)
+        rows = np.array([[float(v) for v in r] for r in rows])
         return rows
 
 

@@ -1,5 +1,7 @@
 import asyncio
 import time
+
+import circles
 import logger
 import loader
 import processes
@@ -40,9 +42,10 @@ async def execute(op,data,index):
     return op(op_data)
 
 async def main_routine(op_list):
-    data = [{}]+[None] * (len(op_list)-1)
+    index = 0
+    data = [{"index":0}]+[None] * (len(op_list)-1)
 
-    index = -len(op_list)
+
     finish = None
     while True:
         data = await asyncio.gather(*[execute(op,data,i) for i,op in enumerate(op_list)])
@@ -53,19 +56,21 @@ async def main_routine(op_list):
             elif index >= finish:
                 break
 
-        data.pop(-1)
-        data.insert(0,{})
 
         index += 1
+        data.pop(-1)
+        data.insert(0,{"index":index})
+
+
         if index % 20 == 0:
             print(index//20,"->", time.time() - start_time)
 
 
 start_time = time.time()
 
-config = yaml.safe_load(open('config.yaml'))
+config = yaml.safe_load(open('config-circles.yaml'))
 
-process_dict = processes.PROCESS|loader.PROCESS | logger.PROCESS
+process_dict = processes.PROCESS | loader.PROCESS | logger.PROCESS | circles.PROCESS
 
 processes = [process_from_config(conf,process_dict,0) for conf in config["pipeline"]]
 
